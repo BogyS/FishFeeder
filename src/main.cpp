@@ -24,8 +24,7 @@ AutoConnectConfig Config;
 OneButton PushBt(ButtonPin, true, true);
 
 const char Name[] = "Fish feeder ";
-// const char Ver[] = "v23.08.03.01";
-const char Ver[] = "v25.11.13.00";
+const char Ver[] = "v25.11.14.00";
 
 // AutoConnectAUx entry point
 const char* const _sensorUrl = "/_setting";
@@ -46,6 +45,7 @@ const char* const _setEMailUrl = "/setEMail";
 // aux
 const char* const _auxUrl = "/_aux";
 const char* const _setAuxUrl = "/setAux";
+const char* const _formatFSUrl = "/formatFS";
 // clock
 const char* const _clockUrl = "/_clock";
 const char* const _setClockUrl = "/setTime";
@@ -668,6 +668,22 @@ String getAux(AutoConnectAux& aux, PageArgument& args)
     return String();
 }
 
+String handleFormatFS(AutoConnectAux& aux, PageArgument& args)
+{
+    Serial.print("Format ... ");
+    bool f = SPIFFS.format();
+    Serial.print(f ? "OK" : "Error");
+    //try to log the result
+    logln("Format SPIFFS from AC");
+    if (f)
+        logln("SPIFFS formatted.");
+    else
+        logln("Err: SPIFFS format failed!");
+    // Sends a redirect to the log page
+    aux.redirect(_logUrl);
+    return String();
+}
+
 // AutoConnectAux handler for CLOCK_SETUP_EXEC
 String setClock(AutoConnectAux& aux, PageArgument& args)
 {
@@ -807,10 +823,6 @@ void setup()
     Serial.begin(115200);
     Serial.println();
 
-    // Serial.print("Format ... ");
-    // bool f = SPIFFS.format();
-    // Serial.print(f ? "OK" : "Error");
-
     if (!SPIFFS.begin(true))
     {
         Serial.println("An Error has occurred while mounting SPIFFS");
@@ -872,6 +884,8 @@ void setup()
         Portal.on(_auxUrl, getAux);
     if (Portal.load(FPSTR(AUX_SETUP_EXEC)))
         Portal.on(_setAuxUrl, setAux);
+    if (Portal.load(FPSTR(AUX_FORMAT_EXEC)))
+        Portal.on(_formatFSUrl, handleFormatFS);
     // clock
     if (Portal.load(FPSTR(CLOCK_SETUP_PAGE)))
         Portal.on(_clockUrl, getClock);

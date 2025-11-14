@@ -90,6 +90,17 @@ const char  AUX_SETUP_PAGE[] PROGMEM = R"*(
       "value": "<hr>"
     },
     {
+      "name": "formatFS",
+      "type": "ACSubmit",
+      "value": "Format FS",
+      "uri": "/formatFS"
+    },
+    {
+      "name": "nl03",
+      "type": "ACText",
+      "value": "<hr>"
+    },
+    {
       "name": "dht",
       "type": "ACText",
       "value": "H: 0%; T: 0° C",
@@ -113,6 +124,15 @@ const char  AUX_SETUP_EXEC[] PROGMEM = R"*(
 {
   "title": "Aux",
   "uri": "/setAux",
+  "response": false,
+  "menu": false
+}
+)*";
+
+const char  AUX_FORMAT_EXEC[] PROGMEM = R"*(
+{
+  "title": "Aux",
+  "uri": "/formatFS",
   "response": false,
   "menu": false
 }
